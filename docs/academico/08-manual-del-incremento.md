@@ -42,3 +42,13 @@ La preparación de la beta web, cuentas privadas y evidencia actual se describe 
 ## Manual 0.7 (10/11/2026)
 
 Home → Browse stories. Elegir una de diez historias → Start story → Begin chapter. Continue recupera el recorrido pendiente; Start again confirma un recorrido nuevo. Previous runs conserva los anteriores. Pause & exit permite reintentar o descargar audio; Exit without recording exige confirmación y conserva texto. Si falla el texto, descargar el borrador antes de Exit with local draft. En Settings web se consultan copias pendientes del dispositivo y grabaciones privadas. Practice muestra título específico, formato y tema. Véase [incremento 0.7](15-incremento-0.7.md).
+
+
+## Manual 0.8 (16/11/2026)
+
+Home destaca continuar, repasar o una tarea breve; puedes ignorar la sugerencia y elegir otra área. En móvil usa Explore para Stories, Skill practice, Vocabulary y Grammar. En Vocabulary vacío, Choose your first words → añadir una entrada → Practise selected words. En Stories, Continue to… avanza a la habilidad indicada; en Practice, Next…task continúa y Finish practice vuelve a Home. How to do this permite reabrir la ayuda. Atrás/Adelante y los enlaces de sesión conservan destinos. Si una respuesta de Practice no está enviada, debes confirmarlo antes de descartarla; no se promete recuperar ese formulario tras recargar. Ver [incremento 0.8](16-incremento-0.8.md).
+
+
+## Incremento 0.9 · Manual
+
+Settings permite revisar y combinar respaldos sin sobrescribir progreso, con confirmación y nueva revisión ante cambios concurrentes. Las secciones se descargan al abrirse. Solicitud GPT recibida por OpenAI; acceso aún pendiente. Contratos, evidencia y límites en [incremento 0.9](17-incremento-0.9.md).

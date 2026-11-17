@@ -55,3 +55,13 @@ La preparación de la beta web, cuentas privadas y evidencia actual se describe 
 ## Validación 0.7 (10/11/2026)
 
 Ver [evidencia 0.7](15-incremento-0.7.md): pruebas automáticas y SQL real separados de pruebas físicas y producción pendientes. Migración de reservas aplicada, sin alterar aprendizaje anterior. Publicación anterior confirmada por el usuario; 0.7 requiere push y despliegue antes de evaluar su recorrido con un invitado. Véase [incremento 0.7](15-incremento-0.7.md).
+
+
+## Validación 0.8 (16/11/2026)
+
+Se conserva la referencia c34e885. Auditoría experta y pruebas automatizadas no se consideran una prueba de comprensión de los usuarios. Guion preparado para dos rondas pequeñas; resultados humanos y despliegue pendientes. La revisión académica no está cerrada. Ver [incremento 0.8](16-incremento-0.8.md).
+
+
+## Incremento 0.9 · Validación
+
+Settings permite revisar y combinar respaldos sin sobrescribir progreso, con confirmación y nueva revisión ante cambios concurrentes. Las secciones se descargan al abrirse. Solicitud GPT recibida por OpenAI; acceso aún pendiente. Contratos, evidencia y límites en [incremento 0.9](17-incremento-0.9.md).

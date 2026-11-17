@@ -1,10 +1,10 @@
 import {test,expect,type Page} from '@playwright/test';
-async function navigate(page:Page,name:string){const button=page.locator('.site-header').getByRole('button',{name,exact:true});if(!await button.first().isVisible())await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.locator('.site-header').getByRole('button',{name,exact:true}).last().click();}
+async function navigate(page:Page,name:string){await expect(page.locator('.site-header')).toBeVisible();const button=page.locator('.site-header').getByRole('button',{name,exact:true});if(await button.first().isVisible())await button.first().click();else if(['Home','Progress'].includes(name))await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name,exact:true}).click();else{await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name:'Explore',exact:true}).click();await page.locator('.explore-grid').getByRole('button',{name:name==='Practice'?/^Skill practice/:new RegExp('^'+name)}).click();}}
 test('four-skill practice, response persistence, and honest open-task feedback',async({page})=>{
  await page.goto('/');
  for(const [skill,answer]of [['Reading','restore'],['Listening',''],['Speaking','A short break restores my attention.'],['Writing','A short break restores my attention.']]){
   await navigate(page,'Practice');
-  const back=page.getByRole('button',{name:'All challenges',exact:true});if(await back.isVisible())await back.click();
+  await expect(page.getByRole('heading',{name:'Choose a skill to practise',exact:true})).toBeVisible();
   await page.getByRole('button',{name:new RegExp(`^${skill} .*`)}).first().click();
   if(skill==='Listening')await page.getByRole('radio',{name:/Try the information desk/}).check();
   else await page.getByRole('textbox',{name:'Your response',exact:true}).fill(answer);

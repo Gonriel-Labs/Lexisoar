@@ -1,0 +1,20 @@
+import {test,expect} from '@playwright/test';
+const file=(answer='Imported response')=>({version:2,events:[{id:crypto.randomUUID(),kind:'attempt',createdAt:new Date().toISOString(),data:{answer}}],studySessions:[],assessments:[],vocabulary:null,grammar:null});
+test('backup preview can be cancelled, combined and reimported without duplicates',async({page},info)=>{
+ await page.goto('/?view=settings');const input=page.getByLabel('Import local backup'),backup=file(),upload={name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))};
+ const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Choose JSON backup',exact:true}).focus();await page.getByRole('button',{name:'Choose JSON backup',exact:true}).press('Enter');await (await chooser).setFiles(upload);await expect(page.getByRole('heading',{name:'Review before combining'})).toBeVisible();await page.screenshot({path:`output/verification/v09-backup-${info.project.name}.png`,fullPage:true});await expect(page.getByText('No data has changed yet.',{exact:false})).toBeVisible();await page.getByRole('button',{name:'Cancel import'}).click();await expect(page.getByText('Import cancelled. Nothing was changed.')).toBeVisible();
+ await input.setInputFiles(upload);await page.getByRole('button',{name:'Combine backup',exact:true}).click();await expect(page.getByText('Backup combined: 1 new items.',{exact:false})).toBeVisible();
+ await input.setInputFiles(upload);await expect(page.getByText('0 new items · 1 duplicates',{exact:false})).toBeVisible();await page.getByRole('button',{name:'Combine backup',exact:true}).click();await expect(page.getByText('Backup combined: 0 new items.',{exact:false})).toBeVisible();
+});
+test('a stale preview requires review again and invalid files never import',async({page})=>{
+ await page.goto('/?view=settings');const input=page.getByLabel('Import local backup');await input.setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file()))});await expect(page.getByRole('heading',{name:'Review before combining'})).toBeVisible();
+ const session=await(await page.request.get('/api/session')).json(),headers={origin:'http://127.0.0.1:4181','x-csrf-token':session.csrf};
+ const backup=file('Another tab'),p=await(await page.request.post('/api/backup/preview',{headers,data:backup})).json();expect((await page.request.post('/api/backup/import',{headers,data:{backup,hash:p.hash,revision:p.revision}})).ok()).toBe(true);
+ await page.getByRole('button',{name:'Combine backup',exact:true}).click();await expect(page.getByRole('button',{name:'Preview again'})).toBeVisible();await page.getByRole('button',{name:'Preview again'}).click();await expect(page.getByRole('button',{name:'Combine backup',exact:true})).toBeVisible();await page.getByRole('button',{name:'Cancel import'}).click();
+ await input.setInputFiles({name:'broken.json',mimeType:'application/json',buffer:Buffer.from('{invalid')});await expect(page.getByText('This file is not valid JSON. Nothing was changed.')).toBeVisible();
+ await input.setInputFiles({name:'large.json',mimeType:'application/json',buffer:Buffer.alloc(3000001)});await expect(page.getByText('This backup exceeds the 3 MB limit. Nothing was changed.')).toBeVisible();
+});
+test('web backup preview uses the same confirmation interface',async({page})=>{
+ await page.route('**/api/session',async r=>{const response=await r.fetch();await r.fulfill({response,json:{...await response.json(),remote:true,signedIn:true,owner:'test-user',label:'Test'}});});
+ await page.route('**/api/recordings',r=>r.fulfill({json:{recordings:[]}}));await page.goto('/?view=settings');await expect(page.getByRole('heading',{name:'Your web account'})).toBeVisible();await page.getByLabel('Import local backup').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file()))});await expect(page.getByRole('heading',{name:'Review before combining'})).toBeVisible();await expect(page.getByRole('link',{name:'Download current text backup first'})).toHaveAttribute('href','/api/backup');
+});

@@ -2,7 +2,8 @@ import type {IncomingMessage,ServerResponse} from 'node:http';
 import {buildApp} from '../server/app.js';
 import {Store} from '../server/store.js';
 import {CloudRepository} from '../server/cloud-repository.js';
-import {dumpWorkspace,restoreWorkspace,importBackup,backupDigest,backupSchema} from '../server/workspace.js';
+import {dumpWorkspace,restoreWorkspace} from '../server/workspace.js';
+import {previewBackup,combineBackup} from '../server/backup-merge.js';
 import {cloudConfig,supabaseClient,cookieValue,seal,unseal,webCookie,newCsrf,verifiedSession,oauthClient,type WebSession} from '../server/cloud-auth.js';
 import {z} from 'zod';
 const sessionCookie='__Host-lexisoar_session',oauthCookie='__Host-lexisoar_oauth';
@@ -55,9 +56,16 @@ export default async function handler(req:IncomingMessage&{body?:unknown},res:Se
   }
   const repository=new CloudRepository(admin),saved=await repository.load(owner),store=new Store(':memory:');
   app=await buildApp({store,remote:{owner,label:auth.user.email!,csrf:auth.session.csrf}});restoreWorkspace(store,owner,saved.state);const before=JSON.stringify(dumpWorkspace(store,owner));let importedHash=saved.importHash;
+  if(url.pathname==='/api/backup/preview'&&method==='POST'){
+   const input=await body();if(Buffer.byteLength(JSON.stringify(input))>3000000)return send(413,{error:'This backup exceeds the 3 MB limit.'});
+   return send(200,previewBackup(store,owner,input));
+  }
   if(url.pathname==='/api/backup/import'&&method==='POST'){
-   const input=backupSchema.parse(await body()),digest=backupDigest(input);if(saved.importHash===digest)return send(200,{imported:true,duplicate:true});importBackup(store,owner,input);importedHash=digest;
-   await repository.commit(owner,saved.revision,dumpWorkspace(store,owner),importedHash);return send(200,{imported:true,recordingsImported:false});
+   const {backup,hash,revision}=z.object({backup:z.unknown(),hash:z.string(),revision:z.string()}).parse(await body());
+   if(Buffer.byteLength(JSON.stringify(backup))>3000000)return send(413,{error:'This backup exceeds the 3 MB limit.'});
+   const result=combineBackup(store,owner,backup,hash,revision);const state=dumpWorkspace(store,owner);
+   if(JSON.stringify(state)!==before)await repository.commit(owner,saved.revision,state,hash);
+   return send(200,result);
   }
   if(url.pathname==='/api/audio/finalize'&&method==='POST'){
    const {id}=z.object({id:z.uuid()}).parse(await body()),{data:record}=await admin.from('lexisoar_recordings').select('*').eq('user_id',owner).eq('id',id).maybeSingle();if(!record)throw Error('Recording reservation not found.');

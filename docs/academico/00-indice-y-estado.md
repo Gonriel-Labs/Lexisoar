@@ -1,7 +1,9 @@
 # Expediente académico · LexiSoar
-Versión documental 0.7, actualizada el 10/11/2026. Responsable: Enrique Julca. **Expediente de trabajo**, no entrega aceptada. Documentos completos el 1/12, revisión 2–3/12 y entrega académica provisional el 4/12/2026.
+Versión documental 0.9, actualizada el 16/11/2026. Responsable: Enrique Julca. **Expediente de trabajo**, no entrega aceptada. Documentos completos el 1/12, revisión 2–3/12 y entrega académica provisional el 4/12/2026.
 
-**Estado vigente: [incremento 0.7 — diez historias y salida recuperable](15-incremento-0.7.md).** El usuario confirmó el funcionamiento en producción de 0.6. El código 0.7 tiene verificación automática local y está pendiente de push/despliegue y aceptación publicada. GPT remoto autorizado permanece pendiente. Los incrementos anteriores conservan su evidencia histórica; no se convierten retroactivamente en validaciones actuales.
+**Antecedente: [incremento 0.8 — orientación y continuidad](16-incremento-0.8.md).** Verificación automática local aprobada; publicación y aceptación con personas pendientes. [Auditoría](../usabilidad/01-auditoria-y-decisiones.md) y [guion de prueba](../usabilidad/02-guion-de-pruebas.md) distinguen hipótesis y evidencia real. Los incrementos anteriores conservan su evidencia. GPT remoto autorizado continúa pendiente.
+
+**Estado vigente: [incremento 0.9 — respaldos, carga y solicitud GPT](17-incremento-0.9.md).** Verificación automática local aprobada; publicación y aceptación humana pendientes. OpenAI confirmó recepción de la solicitud; aprobación y activación GPT pendientes.
 
 ## Índice
 - [01 Acta e interesados](01-acta-e-interesados.md).
@@ -57,3 +59,5 @@ Principios destacados: valor, calidad, adaptación, interesados, pensamiento sis
 
 
 - [15 Incremento 0.7: historias, salida y Practice](15-incremento-0.7.md).
+
+- [16 Incremento 0.8: orientación y continuidad](16-incremento-0.8.md).

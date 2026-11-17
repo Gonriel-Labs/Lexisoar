@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import type {Store} from './store.js';
+import {Store} from './store.js';
 import {stateSchema} from './study-store.js';
 import {createHash} from 'node:crypto';
 import {validateTrainingBackup} from './backup-validation.js';
@@ -22,8 +22,17 @@ export function restoreWorkspace(store:Store,owner:string,state:Partial<Workspac
 const eventSchema=z.object({id:z.uuid(),kind:z.enum(['attempt','review','conversation']),createdAt:z.iso.datetime({offset:true}),data:z.any()});
 export const backupSchema=z.object({version:z.literal(2),events:z.array(eventSchema).max(20000),studySessions:z.array(z.any()).max(1000),assessments:z.array(z.any()).max(10000),vocabulary:z.any(),grammar:z.any()});
 export function backupDigest(value:unknown){return createHash('sha256').update(JSON.stringify(value)).digest('hex');}
+export function normalizeBackup(store:Store,owner:string,input:unknown):Workspace{
+ const scratch=new Store(':memory:');
+ try{
+  for(const row of store.raw.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all() as {sql:string}[])scratch.raw.exec(row.sql.replace(/^CREATE TABLE /i,'CREATE TABLE IF NOT EXISTS '));
+  importIntoEmpty(scratch,owner,input);return dumpWorkspace(scratch,owner);
+ }finally{scratch.close();}
+}
+// Compatibility for server callers; public imports require preview confirmation.
+export function importBackup(store:Store,owner:string,input:unknown){return importIntoEmpty(store,owner,input);}
 // Imported evidence is explicitly marked; it is never trusted as a server-verified score.
-export function importBackup(store:Store,owner:string,input:unknown){
+function importIntoEmpty(store:Store,owner:string,input:unknown){
  const backup=backupSchema.parse(input),current=dumpWorkspace(store,owner);
  if(workspaceTables.some(t=>current[t].length))throw Object.assign(Error('Import requires an empty account workspace. Export your current work first; no records were overwritten.'),{statusCode:409});
  store.raw.transaction(()=>{

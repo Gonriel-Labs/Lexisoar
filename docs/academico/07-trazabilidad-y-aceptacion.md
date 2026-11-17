@@ -48,3 +48,13 @@ La preparación de la beta web, cuentas privadas y evidencia actual se describe 
 ## Trazabilidad 0.7 (10/11/2026)
 
 R07-SALIDA → useVoice/useStudy/ChapterPlayer y ExitRecovery → pruebas stories/chapter/web-cache/cloud-gateway. R07-CATALOGO → chapters/story-catalog/StoriesView → diez historias, cuatro habilidades, reinicio e aislamiento. R07-PRACTICE → content/LegacyApp → 60 títulos únicos, IDs y respuestas conservados. La aceptación humana publicada sigue pendiente. Véase [incremento 0.7](15-incremento-0.7.md).
+
+
+## Trazabilidad 0.8 (16/11/2026)
+
+OR-01 a OR-06 enlazan sugerencia, navegación, próxima acción, recuperación, estados iniciales e independencia. La matriz y las pruebas se registran en el incremento 0.8. La aceptación humana exige tareas sin ayuda y se documentará aparte; no está aprobada todavía. Ver [incremento 0.8](16-incremento-0.8.md).
+
+
+## Incremento 0.9 · Trazabilidad
+
+Settings permite revisar y combinar respaldos sin sobrescribir progreso, con confirmación y nueva revisión ante cambios concurrentes. Las secciones se descargan al abrirse. Solicitud GPT recibida por OpenAI; acceso aún pendiente. Contratos, evidencia y límites en [incremento 0.9](17-incremento-0.9.md).

@@ -1,7 +1,9 @@
-# LexiSoar · English in motion
-**0.7: diez historias, salida recuperable y Practice con títulos claros.** [Estado y pruebas](docs/academico/15-incremento-0.7.md). El usuario confirmó 0.6 en producción; estos cambios requieren push y nuevo despliegue. GPT remoto autorizado sigue pendiente. La edición local conserva la conexión existente.
+**0.9: respaldos combinables y carga diferida.** Restauración JSON con vista previa y conservación del progreso actual; JavaScript inicial reducido más de un 30 %. Solicitud GPT recibida por OpenAI; acceso web aún pendiente. [Estado y límites](docs/academico/17-incremento-0.9.md).
 
-Aplicación local con interfaz íntegramente en inglés. **0.5.0**: Grammar independiente; Vocabulary independiente y Home con tres caminos; Progress visual y accionable; capítulo inmersivo de cuatro habilidades, borradores recuperables, feedback contextual y reintentos. Biblioteca anterior con 60 actividades **en borrador**, FSRS y portafolio conservados. No es un curso C2 completo ni un simulador oficial.
+# LexiSoar · English in motion
+**0.8: orientación y continuidad.** Home guiado con exploración libre, navegación móvil explícita, enlaces de sesión y siguientes acciones claras. [Estado y evidencia](docs/academico/16-incremento-0.8.md), [auditoría](docs/usabilidad/01-auditoria-y-decisiones.md) y [prueba con personas](docs/usabilidad/02-guion-de-pruebas.md). Publicación y aceptación humana pendientes.
+
+Aplicación íntegramente en inglés con edición local y beta web privada. Cuatro áreas independientes: diez Stories, Skill practice con 60 actividades, Vocabulary y Grammar. Home orienta la siguiente acción; Progress muestra evidencia de práctica. Contenido en borrador y revisión humana pendiente; no es un curso C2 completo ni un simulador oficial. La autorización GPT remota sigue pendiente; la conexión local existente se conserva.
 
 ## Abrir
 Windows, Chrome y Node.js 24 o superior:
@@ -40,7 +42,7 @@ Sincronización manual en este incremento: eventos inmutables, RLS, UUID idempot
 ## Datos, respaldo y parada
 .local/stride.sqlite conserva progreso; .local/audio guarda grabaciones; .local/credentials contiene secretos DPAPI. La base de aprendizaje no está cifrada. Protege la cuenta Windows y sus copias.
 
-Export text progress descarga JSON versión 2 con eventos, ejecuciones, feedback del capítulo y evaluaciones locales, más el espacio Vocabulary, **sin grabaciones ni secretos**; restauración desde JSON pendiente. Las ejecuciones y borradores del capítulo son locales, sin sync remoto en 0.5. Para respaldo recuperable completo: detener servicio y copiar .local a almacenamiento privado. DPAPI necesita el contexto Windows correspondiente; no subir .local a repositorios.
+Export text progress descarga JSON versión 2 con eventos, ejecuciones, feedback del capítulo y evaluaciones locales, más el espacio Vocabulary, **sin grabaciones ni secretos**; restauración JSON con vista previa disponible en Settings (0.9). Las ejecuciones y borradores del capítulo son locales, sin sync remoto en 0.5. Para respaldo recuperable completo: detener servicio y copiar .local a almacenamiento privado. DPAPI necesita el contexto Windows correspondiente; no subir .local a repositorios.
 
 Para detener, identifica el proceso node cuyo comando contiene server/index.ts en el Administrador de tareas y ciérralo. La computadora solo debe estar encendida mientras se usa la aplicación. No cerrar procesos Node de otros proyectos.
 
@@ -67,7 +69,7 @@ Añade algunas entradas a My words o crea una palabra con significado y ejemplo 
 
 GPT es opcional: prepara un borrador editable o revisa tu frase solo al solicitarlo y confirmar uso del plan. Abrir o repasar no genera llamadas. Los errores conservan tu trabajo; no hay fallback de pago. Los calendarios de palabras antiguas se conservan como legado, sin mezclarlas automáticamente con significados nuevos.
 
-Progress muestra Vocabulary por separado, con resultados de palabra/contexto, autoinforme de recuerdo y ejemplos propios. El respaldo JSON incluye el nuevo espacio local; su sincronización remota y la restauración del JSON siguen pendientes. [Manual, métricas y verificación 0.4](docs/academico/12-incremento-0.4.md).
+Progress muestra Vocabulary por separado, con resultados de palabra/contexto, autoinforme de recuerdo y ejemplos propios. El respaldo JSON incluye el nuevo espacio local; en web se persiste por cuenta y la restauración JSON se amplía en 0.9. [Manual, métricas y verificación 0.4](docs/academico/12-incremento-0.4.md).
 
 La interfaz ya compilada se abre tras reiniciar tu servicio: Ctrl+C, npm start y Ctrl+F5 en el navegador. Tras cambiar código, npm run build antes de iniciarlo. No es necesario volver a instalar dependencias para este incremento.
 

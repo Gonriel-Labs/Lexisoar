@@ -21,6 +21,6 @@ export async function api<T=any>(path:string,body?:unknown,method?:string,option
  }
  const actualMethod=method??(body===undefined?'GET':'POST');if(!remote||!body||!['POST','PATCH','DELETE','PUT'].includes(actualMethod))return request<T>(path,body,method,options);
  const key=path+':'+((body as any).id??(body as any).sessionId??'draft');
- if(!['logout','sync','audio/reserve','audio/finalize'].includes(path))remember(key,{path,method:actualMethod,body,date:new Date().toISOString()});
+ if(!['logout','sync','audio/reserve','audio/finalize','backup/preview','backup/import'].includes(path))remember(key,{path,method:actualMethod,body,date:new Date().toISOString()});
  const job=writeQueue.catch(()=>{}).then(async()=>{const data=await request<T>(path,body,method,options);if(JSON.stringify(pendingWrites()[key]?.body)===JSON.stringify(body))remember(key,null);return data;});writeQueue=job;return job;
 }

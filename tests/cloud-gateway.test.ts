@@ -16,6 +16,16 @@ async function call(path:string,method='GET',body?:unknown,csrf='csrf'){
 }
 beforeEach(()=>{fake.states.clear();fake.recordings.clear();fake.uploaded.clear();fake.signs=0;fake.commitFailOnce=false;fake.owner='10000000-0000-4000-8000-000000000001';fake.invited=true;fake.signedIn=true;});
 describe('Vercel web gateway with simulated Supabase transport',()=>{
+ it('combines an actual exported file including metadata and rejects stale preview after another save',async()=>{
+  const backup=(await call('/api/backup')).data;backup.events.push({id:randomUUID(),kind:'attempt',createdAt:new Date().toISOString(),data:{answer:'A restored answer'}});
+  const p=(await call('/api/backup/preview','POST',backup)).data;
+  expect((await call('/api/backup/import','POST',{backup,hash:p.hash,revision:p.revision})).status).toBe(200);
+  expect((await call('/api/progress')).data.events).toHaveLength(1);
+  const q=(await call('/api/backup/preview','POST',backup)).data;
+  await call('/api/attempts','POST',{id:randomUUID(),activityId:'reading-1-1',answer:'restore',source:'typed',assisted:false,mode:'practice'});
+  expect((await call('/api/backup/import','POST',{backup,hash:q.hash,revision:q.revision})).status).toBe(409);
+  expect((await call('/api/progress')).data.events).toHaveLength(2);
+ });
  it('shows a login gate and refuses data without a verified session',async()=>{fake.signedIn=false;expect((await call('/api/session')).data.needsLogin).toBe(true);expect((await call('/api/grammar/catalog')).status).toBe(401);});
  it('rejects uninvited identities and cross-site mutations',async()=>{fake.invited=false;expect((await call('/api/progress')).status).toBe(403);fake.invited=true;expect((await call('/api/attempts','POST',{},'wrong')).status).toBe(403);expect(fake.states.size).toBe(0);});
  it('persists an attempt across cold invocations and deduplicates retry',async()=>{const body={id:randomUUID(),activityId:'reading-1-1',answer:'restore',source:'typed',assisted:false,mode:'practice'};
@@ -24,7 +34,7 @@ describe('Vercel web gateway with simulated Supabase transport',()=>{
  });
  it('returns a real conflict for concurrent cold writes instead of losing a confirmed save',async()=>{const body=()=>({id:randomUUID(),activityId:'reading-1-1',answer:'restore',source:'typed',assisted:false,mode:'practice'});const results=await Promise.all([call('/api/attempts','POST',body()),call('/api/attempts','POST',body())]);expect(results.map(r=>r.status).sort()).toEqual([200,409]);expect((await call('/api/progress')).data.events).toHaveLength(1);});
  it('opens progress without generating feedback and explicitly gates hosted GPT',async()=>{expect((await call('/api/progress/summary?period=28&timeZone=America%2FLima')).status).toBe(200);expect(fake.states.size).toBe(0);expect((await call('/api/tutor','POST',{message:'help'})).status).toBe(503);expect((await call('/api/web?route=api/session')).data.remote).toBe(true);});
- it('imports text once and never imports credentials',async()=>{const backup={version:2,events:[],studySessions:[],assessments:[],vocabulary:null,grammar:null};expect((await call('/api/backup/import','POST',backup)).data.imported).toBe(true);expect((await call('/api/backup/import','POST',backup)).data.duplicate).toBe(true);const exported=await call('/api/backup');expect(JSON.stringify(exported.data)).not.toContain('access_token');});
+ it('requires a preview and combines text without importing credentials',async()=>{const backup={version:2,events:[],studySessions:[],assessments:[],vocabulary:null,grammar:null};expect((await call('/api/backup/import','POST',backup)).status).toBe(400);const p=await call('/api/backup/preview','POST',backup);expect(p.data.hash).toBeTruthy();const result=await call('/api/backup/import','POST',{backup,hash:p.data.hash,revision:p.data.revision});expect(result.data.imported).toBe(true);const q=await call('/api/backup/preview','POST',backup);expect(q.data.summary.added).toBe(0);const exported=await call('/api/backup');expect(JSON.stringify(exported.data)).not.toContain('access_token');});
 });
 
 describe('recording recovery over simulated Storage',()=>{

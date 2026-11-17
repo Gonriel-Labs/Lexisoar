@@ -1,6 +1,6 @@
 {
   "name": "lexisoar",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "concurrently -k \"tsx watch server/index.ts\" \"vite --host 127.0.0.1\"",
     "start": "tsx server/index.ts",
-    "build": "tsc --noEmit && npm run check:server && vite build",
+    "build": "tsc --noEmit && npm run check:server && vite build && node scripts/check-loading.mjs",
     "check:server": "node --no-experimental-require-module scripts/check-server.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
