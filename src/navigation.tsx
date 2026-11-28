@@ -1,9 +1,9 @@
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 
-export type Page='Home'|'Explore'|'Stories'|'Practice'|'Vocabulary'|'Grammar'|'Progress'|'Tutor'|'Settings';
+export type Page='Home'|'Explore'|'Stories'|'Practice'|'Vocabulary'|'Grammar'|'Progress'|'Tutor'|'Settings'|'Levels';
 export type Destination={page:Page;activity?:string;topic?:string;session?:string;tab?:string};
-const pages:Page[]=['Home','Explore','Stories','Practice','Vocabulary','Grammar','Progress','Tutor','Settings'];
-export function readDestination(search=location.search):Destination{const p=new URLSearchParams(search),view=p.get('view');if(p.get('study'))return {page:'Stories',session:p.get('study')!};if(p.get('practice'))return {page:'Practice',activity:p.get('practice')!};const page=view==='review'?'Vocabulary':pages.find(v=>v.toLowerCase()===view)??'Home';return {page,...(p.get('tab')?{tab:p.get('tab')!}:{}),...(p.get('session')?{session:p.get('session')!}:{}),...(page==='Grammar'&&p.get('topic')?{topic:p.get('topic')!}:{})};}
+const pages:Page[]=['Home','Explore','Stories','Practice','Vocabulary','Grammar','Progress','Tutor','Settings','Levels'];
+export function readDestination(search=location.search):Destination{const p=new URLSearchParams(search),view=p.get('view');if(p.get('study'))return {page:'Stories',session:p.get('study')!};if(p.get('practice'))return {page:'Practice',activity:p.get('practice')!};const page=view==='review'?'Vocabulary':pages.find(v=>v.toLowerCase()===view)??'Home';return {page,...(p.get('tab')?{tab:p.get('tab')!}:{}),...(p.get('session')?{session:p.get('session')!}:{}),...((page==='Grammar'||page==='Levels')&&p.get('topic')?{topic:p.get('topic')!}:{})};}
 export function destinationUrl(d:Destination){if(d.page==='Stories'&&d.session)return '/?study='+encodeURIComponent(d.session);if(d.page==='Practice'&&d.activity)return '/?practice='+encodeURIComponent(d.activity);const p=new URLSearchParams();if(d.page!=='Home')p.set('view',d.page.toLowerCase());if(d.tab)p.set('tab',d.tab);if(d.topic)p.set('topic',d.topic);if(d.session)p.set('session',d.session);return '/'+(p.size?'?'+p:'');}
 type Guard={priority:number;check:()=>Promise<boolean>|boolean};
 type Navigation={route:Destination;go:(d:Destination,options?:{bypass?:boolean;replace?:boolean})=>Promise<boolean>;register:(id:symbol,g:Guard|null)=>void};

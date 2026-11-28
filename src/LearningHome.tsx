@@ -1,3 +1,4 @@
+import CurriculumLink from './CurriculumLink';
 import {useEffect,useState} from 'react';
 import {ArrowRight,BookOpen,Compass,Layers,Shapes} from 'lucide-react';
 import {api} from './api';
@@ -25,6 +26,7 @@ export default function LearningHome({navigate,go}:{navigate:(page:string)=>void
  const suggestion=data?recommend(data):null;
  return <main className="learning-home">
   <div className="home-welcome compact" data-stagger><span className="kicker">YOUR NEXT STEP</span><h1>Ready to <em>practise?</em></h1><p>Continue where you paused, or choose something new.</p></div>
+  <CurriculumLink/>
   <div className="home-top">
    <section className="home-next" aria-label="Suggested next activity" data-ready={suggestion?'true':undefined}>
     <Wave/>

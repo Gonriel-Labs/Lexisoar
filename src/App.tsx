@@ -1,3 +1,5 @@
+import CurriculumLink from './CurriculumLink';
+const Curriculum=lazy(()=>import('./Curriculum'));
 import {useEffect,useRef,useState,lazy,Suspense} from 'react';
 import {ArrowRight,AudioLines,BookOpen,ChevronDown,Layers,Moon,Shapes,Sun,X,Home,Compass,ChartNoAxesCombined} from 'lucide-react';
 import {animateThemeSwitch} from './themeTransition';
@@ -18,7 +20,7 @@ const GrammarView=lazy(()=>import('./GrammarView'));
 const LegacyApp=lazy(()=>import('./LegacyApp'));
 const ChapterPlayer=lazy(()=>import('./ChapterPlayer'));
 const ProgressView=lazy(()=>import('./ProgressView'));
-export type Account={label:string;csrf:string;chatgpt:boolean;signedIn:boolean;cloudConfigured:boolean;remote?:boolean;needsLogin?:boolean;owner?:string};
+export type Account={label:string;csrf:string;chatgpt:boolean;signedIn:boolean;cloudConfigured:boolean;remote?:boolean;tutor?:boolean;needsLogin?:boolean;owner?:string};
 const mainPages=['Home','Stories','Practice','Vocabulary','Grammar','Progress'];
 const mobilePages=[{name:'Home',Icon:Home},{name:'Explore',Icon:Compass},{name:'Progress',Icon:ChartNoAxesCombined}];
 const explore=[{name:'Stories',Icon:BookOpen,text:'Read, listen, speak and write in one situation.'},{name:'Practice',Icon:Compass,text:'Choose one of the four English skills.'},{name:'Vocabulary',Icon:Layers,text:'Learn words and review their meanings.'},{name:'Grammar',Icon:Shapes,text:'Understand a pattern and build sentences.'}];
@@ -32,7 +34,7 @@ function AppContent(){
  const [dark,setDark]=useState(()=>localStorage.getItem('stride-theme')==='dark');
  const dialogRef=useDialogFocus(setup,()=>{if(!busy)setSetup(false);});
  const setupLayer=usePresence(setup,180),menuLayer=usePresence(menu,120);
- const exploring=['Stories','Practice','Vocabulary','Grammar'].includes(page);
+ const exploring=['Stories','Practice','Vocabulary','Grammar','Levels'].includes(page);
  const desktopNav=useIndicator<HTMLElement>(page),mobileNav=useIndicator<HTMLDivElement>((exploring?'Explore':page)+(vocabTraining?':hidden':''));
  const tools=useRef<HTMLDivElement>(null),menuButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('stride-theme',dark?'dark':'light');},[dark]);
@@ -65,12 +67,13 @@ function AppContent(){
   </header>
   {error&&<div className="v2-error" role="alert">{error}<button onClick={()=>void load().then(()=>setError('')).catch(e=>setError(e.message))}>Try again</button></div>}
   {!account?<main className="learning-home" role="status">Loading LexiSoar…</main>
+  :page==='Levels'?<Curriculum/>
   :page==='Home'?<LearningHome navigate={navigate} go={go} runs={runs} account={account}/>
   :page==='Vocabulary'?<Suspense fallback={<main className="vocabulary-page" role="status">Loading Vocabulary…</main>}><VocabularyView account={account} onTrainingChange={setVocabTraining}/></Suspense>
   :page==='Grammar'?<Suspense fallback={<main className="grammar-page" role="status">Loading Grammar…</main>}><GrammarView key={'Grammar'} account={account} targetTopic={grammarTopic} onTrainingChange={setVocabTraining}/></Suspense>
   :page==='Stories'?<StoriesView chapters={chapters} runs={runs} busy={busy} onOpen={r=>void open(r)} onStart={c=>{startId.current=null;setChapter(c);setSetup(true);}}/>
-  :page==='Explore'?<main className="explore-page"><span className="kicker">CHOOSE WHAT TO PRACTISE</span><h1>Explore</h1><p>Four ways to learn. Start anywhere.</p><div className="explore-grid" data-stagger>{explore.map(({name,Icon,text})=><button key={name} onClick={()=>navigate(name)}><span className="explore-icon" aria-hidden="true"><Icon size={22}/></span><strong>{name==='Practice'?'Skill practice':name}</strong><span>{text}</span><ArrowRight size={18}/></button>)}</div></main>
-  :page==='Progress'?<ProgressView account={account} onPractice={practise} onResume={id=>void open({id})} onReview={()=>void go({page:'Vocabulary',tab:'Train'})} onGrammar={openGrammar}/>
+  :page==='Explore'?<main className="explore-page"><span className="kicker">CHOOSE WHAT TO PRACTISE</span><h1>Explore</h1><CurriculumLink/><p>Four ways to learn. Start anywhere.</p><div className="explore-grid" data-stagger>{explore.map(({name,Icon,text})=><button key={name} onClick={()=>navigate(name)}><span className="explore-icon" aria-hidden="true"><Icon size={22}/></span><strong>{name==='Practice'?'Skill practice':name}</strong><span>{text}</span><ArrowRight size={18}/></button>)}</div></main>
+  :page==='Progress'?<><CurriculumLink progress/><ProgressView account={account} onPractice={practise} onResume={id=>void open({id})} onReview={()=>void go({page:'Vocabulary',tab:'Train'})} onGrammar={openGrammar}/></>
   :<div className="secondary-page"><div className="secondary-heading"><span className="kicker">{page==='Practice'?'SKILL PRACTICE':page.toUpperCase()}</span><button className="v2-link" onClick={()=>navigate('Home')}>Home <ArrowRight size={15}/></button></div><div className="legacy-host" key={page}>{account.remote&&['Settings','Tutor'].includes(page)?<WebAccount/>:<LegacyApp activityId={targetActivity} initialPage={page==='Practice'?'Practice':page}/>}</div></div>}
   {!vocabTraining&&<nav className="mobile-navigation" aria-label="Mobile navigation"><div className="mobile-nav-track" ref={mobileNav.host}>{mobilePages.map(({name,Icon})=><button key={name} aria-current={(page===name||(name==='Explore'&&exploring))?'page':undefined} onClick={()=>navigate(name)}><Icon size={20}/>{name}</button>)}<IndicatorLayer layer={mobileNav.layer}>{mobilePages.map(({name,Icon})=><span key={name}><Icon size={20}/>{name}</span>)}</IndicatorLayer></div></nav>}
   <footer className="v2-footer"><span>LexiSoar / field notes</span><span>{account?.remote?'0.9 · Private web beta':'0.9 · Saved on your device'}</span></footer>

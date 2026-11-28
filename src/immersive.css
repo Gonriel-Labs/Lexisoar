@@ -598,3 +598,8 @@ main:focus,main h1:focus{outline:none}
 ::view-transition-new(root){animation:theme-reveal 520ms var(--ease-out)}
 @keyframes theme-reveal{from{clip-path:circle(0 at var(--theme-x,50%) var(--theme-y,0))}to{clip-path:circle(var(--theme-r,150vmax) at var(--theme-x,50%) var(--theme-y,0))}}
 @media (prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}}
+@media (max-width: 380px){
+ .focus-header{gap:6px}
+ .scene-progress>span:not(:last-child)::after{width:5px;margin-inline:3px}
+ .scene-progress i{width:22px;height:22px}
+}
