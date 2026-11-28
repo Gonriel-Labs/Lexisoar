@@ -1,3 +1,4 @@
+import {preferenceSchema,scoreSubmission,submissionSchema} from './curriculum-routes.js';
 import {z} from 'zod';
 import {Store} from './store.js';
 import {stateSchema} from './study-store.js';
@@ -19,7 +20,7 @@ export function restoreWorkspace(store:Store,owner:string,state:Partial<Workspac
   store.raw.prepare(`INSERT INTO ${table} (${columns.join(',')}) VALUES (${columns.map(()=>'?').join(',')})`).run(...columns.map(c=>row[c]??null));
  }}})();
 }
-const eventSchema=z.object({id:z.uuid(),kind:z.enum(['attempt','review','conversation']),createdAt:z.iso.datetime({offset:true}),data:z.any()});
+const eventSchema=z.object({id:z.uuid(),kind:z.enum(['attempt','review','conversation','learning-preference','curriculum-attempt']),createdAt:z.iso.datetime({offset:true}),data:z.any()});
 export const backupSchema=z.object({version:z.literal(2),events:z.array(eventSchema).max(20000),studySessions:z.array(z.any()).max(1000),assessments:z.array(z.any()).max(10000),vocabulary:z.any(),grammar:z.any()});
 export function backupDigest(value:unknown){return createHash('sha256').update(JSON.stringify(value)).digest('hex');}
 export function normalizeBackup(store:Store,owner:string,input:unknown):Workspace{
@@ -38,6 +39,11 @@ function importIntoEmpty(store:Store,owner:string,input:unknown){
  store.raw.transaction(()=>{
   for(const e of backup.events){let data=typeof e.data==='string'?JSON.parse(e.data):e.data;if(!data||typeof data!=='object')throw Error('Invalid event data.');if(e.kind==='attempt'){data=z.object({answer:z.string().max(10000),activityId:z.string().max(100).optional(),source:z.enum(['typed','speech']).default('typed'),assisted:z.boolean().default(false),mode:z.enum(['practice','exam']).default('practice'),selfReview:z.boolean().default(false),chapterId:z.string().optional(),chapterVersion:z.number().int().optional(),runId:z.uuid().optional(),sceneId:z.string().optional(),parentAttemptId:z.uuid().optional(),choices:z.record(z.string().max(100),z.string().max(1000)).optional()}).parse(data);data.imported=true;data.result={correct:null,feedback:'Imported response · not verified on the web.'};}
    else if(e.kind==='conversation')data=z.object({message:z.string().max(10000),reply:z.string().max(30000).default('Imported conversation'),source:z.enum(['typed','speech']).default('typed'),model:z.string().max(120).optional()}).parse(data);
+   else if(e.kind==='learning-preference')data=preferenceSchema.parse(data);
+   else if(e.kind==='curriculum-attempt'){
+    const attempt=submissionSchema.parse({id:e.id,unitId:data.unitId,area:data.area,answers:data.answers});
+    data=scoreSubmission(attempt);
+   }
    else {data=z.object({word:z.string().max(200),card:z.object({due:z.iso.datetime({offset:true}),last_review:z.iso.datetime({offset:true}).optional(),reps:z.number().int().nonnegative(),lapses:z.number().int().nonnegative(),state:z.number().int().min(0).max(3),stability:z.number().nonnegative(),difficulty:z.number().min(0).max(10),elapsed_days:z.number().nonnegative(),scheduled_days:z.number().nonnegative(),learning_steps:z.number().int().nonnegative().optional()}),runId:z.uuid().optional()}).parse(data);}
    store.append(owner,e.kind,data,e.id,e.createdAt,1);
   }

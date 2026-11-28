@@ -1,4 +1,4 @@
-export type Band='B1'|'B2'|'C1'|'C2';
+export type Band=import('./curriculum.js').Level;
 export type Direction='meaning'|'word';
 export type VocabEntry={id:string;senseId:string;version:number;word:string;partOfSpeech:string;level:Band|null;topic:string;meaning:string;examples:string[];collocations:string[];note:string;cloze:string;answers:string[];prompt:string;status:'draft'|'reviewed';origin:'catalog'|'personal'|'legacy'};
 export type VocabWord={entry:VocabEntry;selected:boolean;archived:boolean;collection:string;addedAt:string;revision:number};

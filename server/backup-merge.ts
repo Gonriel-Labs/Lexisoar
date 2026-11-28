@@ -45,6 +45,9 @@ export function mergePlan(store:Store,owner:string,input:unknown){
   if(row.kind==='review'&&(Object.values(words).some((w:any)=>w.entry.word===data.word)||current.events.some(e=>e.kind==='review'&&JSON.parse(e.data).word===data.word))){
    const old=current.events.find(e=>e.id===row.id);if(old&&equal(decoded(old),decoded(row)))summary.duplicates++;else{summary.omitted++;note(row.id,'Current review scheduling kept');}handled.add(row.id);return false;
   }
+  if(row.kind==='learning-preference'&&current.events.some(e=>e.kind==='learning-preference')&&!current.events.some(e=>e.id===row.id)){
+   summary.omitted++;note(row.id,'Current level preference kept');handled.add(row.id);visiting.delete(row.id);return false;
+  }
   if(data.runId&&!state.study_runs.some(r=>r.id===data.runId)){summary.omitted++;note(row.id,'Referenced story is unavailable');handled.add(row.id);return false;}
   if(parent){const p=incomingEvents.get(parent);if(p&&!addEvent(p)||!p&&!current.events.some(e=>e.id===parent)){summary.omitted++;note(row.id,'Referenced response is unavailable');handled.add(row.id);return false;}}
   const old=current.events.find(e=>e.id===row.id),accept=classify(row,old,row.id);if(accept)state.events.push(row);handled.add(row.id);visiting.delete(row.id);return accept||!!old&&equal(decoded(row),decoded(old));

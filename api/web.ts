@@ -1,3 +1,4 @@
+import {pilotFeedback,tutorEnabled} from '../server/groq-pilot.js';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {buildApp} from '../server/app.js';
 import {Store} from '../server/store.js';
@@ -72,9 +73,14 @@ export default async function handler(req:IncomingMessage&{body?:unknown},res:Se
    if(record.status==='deleted')throw Error('This recording has been deleted.');const {data:info,error}=await admin.storage.from('lexisoar-recordings').info(owner+'/'+id);if(error||!info||Number(info.metadata?.size)!==Number(record.bytes)||info.metadata?.mimetype!==record.mime)throw Error('The recording upload is incomplete. Retry or continue without saved audio.');
    const ready=await admin.from('lexisoar_recordings').update({status:'ready'}).eq('user_id',owner).eq('id',id);if(ready.error)throw Error('Could not confirm audio storage.');store.append(owner,'audio',{id,mime:record.mime},id);const state=dumpWorkspace(store,owner);if(JSON.stringify(state)!==before)await repository.commit(owner,saved.revision,state,importedHash);return send(200,{id});
   }
+  if(url.pathname==='/api/pilot-feedback'&&method==='POST'){
+   const result=await pilotFeedback(admin,store,owner,await body());
+   return send(result.status,result.data);
+  }
   const payload=['POST','PATCH','PUT','DELETE'].includes(method)?await body():undefined;
   const result=await app.inject({method:method as any,url:url.pathname+url.search,headers:{host:'127.0.0.1:4180',origin:'http://127.0.0.1:4180','x-csrf-token':auth.session.csrf,...(payload?{'content-type':'application/json'}:{})},payload:payload?JSON.stringify(payload):undefined});
   const state=dumpWorkspace(store,owner);if(JSON.stringify(state)!==before)await repository.commit(owner,saved.revision,state,importedHash);
+  if(method==='GET'&&result.statusCode===200&&['/api/session','/api/curriculum'].includes(url.pathname))return send(200,{...result.json<Record<string,unknown>>(),tutor:tutorEnabled()});
   res.statusCode=result.statusCode;res.setHeader('Content-Type',String(result.headers['content-type']??'application/json'));if(result.headers['content-disposition'])res.setHeader('Content-Disposition',String(result.headers['content-disposition']).replace('stride-','lexisoar-'));res.end(result.rawPayload);
  }catch(error){const e=error as Error&{statusCode?:number;code?:string},status=error instanceof z.ZodError?400:e.statusCode??503;
   if(status>=500)console.error('LexiSoar web request failed',{name:e.name,code:e.code,stack:e.stack});

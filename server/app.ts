@@ -1,3 +1,4 @@
+import {curriculumRoutes} from './curriculum-routes.js';
 import {grammarRoutes,type GrammarAssistProvider} from './grammar-routes.js';
 import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
@@ -33,6 +34,7 @@ export async function buildApp(options:{root?:string;port?:number;store?:Store;r
  app.addHook('preHandler',async(req,reply)=>{if(['POST','PUT','DELETE','PATCH'].includes(req.method)){const s=session(req,reply);if(![origin,'http://127.0.0.1:5173'].includes(String(req.headers.origin))||req.headers['x-csrf-token']!==s.csrf)return reply.code(403).send({error:'Reload the app and try again.'});}});
  app.setErrorHandler((e,req,reply)=>{const err=e as Error&{statusCode?:number};const status=e instanceof z.ZodError?400:(err.statusCode&&err.statusCode<500?err.statusCode:400);reply.code(status).send({error:e instanceof z.ZodError?'Check the submitted fields.':err.message});});
  const assessments=new AssessmentStore(store);
+ curriculumRoutes(app,store,session);
  const studies=studyRoutes({app,store,chat,session,busy,feedbackProvider:options.feedbackProvider,assessments});
  progressRoutes({app,store,chat,session,busy,feedbackProvider:options.feedbackProvider,studies,assessments});
  const grammar=grammarRoutes({app,store,chat,session,busy,assistProvider:options.grammarAssistProvider});
@@ -59,4 +61,3 @@ export async function buildApp(options:{root?:string;port?:number;store?:Store;r
  if(existsSync(resolve('dist'))){await app.register(staticFiles,{root:resolve('dist')});app.setNotFoundHandler((req,reply)=>req.url.startsWith('/api/')||req.url.startsWith('/auth/')||req.url.startsWith('/assets/')?reply.code(404).send({error:'Not found.'}):reply.sendFile('index.html'));}
  app.addHook('onClose',async()=>{store.close();});return app;
 }
-
