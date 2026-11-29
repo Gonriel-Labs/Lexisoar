@@ -2,7 +2,7 @@ import type {Band,VocabEntry} from './vocabulary.js';
 // Original draft definitions/examples, not a redistribution of dictionary or EVP data.
 // Each row is one sense. CEFR bands are editorial approximations, not validated ratings.
 type Row=[string,string,string,string,string,string,string];
-const rows:Record<Band,Row[]>={
+const rows:Record<Exclude<Band,'A1'|'A2'>,Row[]>={
 B1:[
 ['achieve','verb','to succeed in reaching a goal','You can achieve your goal with regular practice.','The team hopes to achieve better results this year.','achieve a goal','achieve success'],
 ['afford','verb','to have enough money or time for something','We cannot afford a larger apartment yet.','Can you afford to take a week off work?','afford a ticket','afford to wait'],
