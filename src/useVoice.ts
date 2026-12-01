@@ -62,11 +62,12 @@ export function useVoice(onText:(text:string)=>void){
    r.start();
    timer.current=setTimeout(()=>{stop();if(mounted.current)setError('The five-minute safety limit was reached. Review your recording before sending.');},300000);
    const Constructor=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;
-   if(!Constructor){setError('Live transcription is unavailable. Recording still works; type a transcript before sending.');return;}
+   if(!Constructor){setError('Live transcription is unavailable. Your recording can still be saved.');return;}
    const rec=new Constructor();recognition.current=rec;recognitionDone.current=false;
+   const startRecognition=()=>{try{rec.start(media.getAudioTracks()[0]);}catch(error){if(!(error instanceof TypeError))throw error;rec.start();}};
    rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
    rec.onresult=(event:any)=>{
-    if(!mounted.current||(!active.current&&recognitionDone.current))return;
+    if(!mounted.current||recognition.current!==rec||recognitionDone.current)return;
     let interim='';
     for(let i=event.resultIndex;i<event.results.length;i++){
      if(event.results[i].isFinal)final.current+=event.results[i][0].transcript+' ';
@@ -75,16 +76,16 @@ export function useVoice(onText:(text:string)=>void){
     callback.current((final.current+interim).trim());
    };
    rec.onend=()=>{
-    if(active.current&&!recognitionFailed.current){try{rec.start();}catch{recognitionDone.current=true;setError('Transcription paused. Recording continues. Stop and review your response.');}}
+    if(active.current&&!recognitionFailed.current){try{startRecognition();}catch{recognitionDone.current=true;setError('Transcription paused. Recording continues. Stop and review your response.');}}
     else{recognitionDone.current=true;finishStop();}
    };
    rec.onerror=(e:any)=>{
     if(e.error==='no-speech'||e.error==='aborted')return;
     recognitionFailed.current=true;recognitionDone.current=true;
-    if(mounted.current)setError('Transcription is unavailable. Recording continues; stop and review or type a transcript.');
+    if(mounted.current)setError('Transcription is unavailable. Your recording can still be saved.');
     finishStop();
    };
-   rec.start();
+   try{startRecognition();}catch{recognitionFailed.current=true;recognitionDone.current=true;setError('Transcription is unavailable. Your recording can still be saved.');}
   }catch{
    recordingDone.current=recorder.current?.state!=='recording';recognitionDone.current=true;stop();
    if(mounted.current)setError('Microphone could not start. Check browser permissions or type your response.');

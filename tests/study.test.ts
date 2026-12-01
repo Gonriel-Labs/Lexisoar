@@ -17,6 +17,20 @@ async function saveScene(f:Awaited<ReturnType<typeof fixture>>,snapshot:any,inde
 }
 async function advance(f:Awaited<ReturnType<typeof fixture>>,s:any){s.run.state.sceneIndex++;return (await f.request('/api/study-sessions/'+s.run.id,{revision:s.run.revision,state:s.run.state},'PATCH')).json();}
 describe('chapter persistence and boundaries',()=>{
+ it('accepts an owned saved audio recording in Speaking without a transcript',async()=>{
+  const f=await fixture();let snapshot=f.created;
+  for(let index=0;index<2;index++)snapshot=await advance(f,await saveScene(f,snapshot,index));
+  const run=snapshot.run,scene=run.chapter.scenes[2];
+  const audio=(await f.request('/api/audio',{base64:'YQ==',mime:'audio/webm'})).json();
+  const input={id:randomUUID(),revision:run.revision,sceneId:scene.id,draft:{...blankDraft(),source:'speech',audioId:audio.id}};
+  const path='/api/study-sessions/'+run.id+'/attempts';
+  expect((await f.request(path,{...input,draft:{...input.draft,audioId:undefined}})).statusCode).toBe(400);
+  const saved=await f.request(path,input);
+  expect(saved.statusCode).toBe(200);
+  expect(saved.json().attempt.data).toMatchObject({answer:'',audioId:audio.id});
+  expect((await f.request(path,input)).statusCode).toBe(200);
+  expect((await advance(f,saved.json())).run.state.sceneIndex).toBe(3);
+ });
  it('stores drafts and chapter versions across restart without changing legacy events',async()=>{const f=await fixture();const r=f.created.run;r.state.scenes.notice={draft:{...blankDraft(),text:'unsent draft'},attemptIds:[],view:'respond'};expect((await f.request('/api/study-sessions/'+r.id,{revision:r.revision,state:r.state},'PATCH')).statusCode).toBe(200);await f.app.close();apps.splice(apps.indexOf(f.app),1);const store=new Store(join(f.root,'stride.sqlite'));const saved=new StudyStore(store).get('device',r.id);expect(saved.state.scenes.notice.draft.text).toBe('unsent draft');expect(saved.chapter.version).toBe(1);expect(saved.chapter.scenes[0].activity.stimulus).toContain('private cars');expect(store.list('device')).toHaveLength(0);store.close();});
  it('rejects stale writes and attempts to skip unanswered scenes',async()=>{const f=await fixture();const r=f.created.run;r.state.sceneIndex=1;expect((await f.request('/api/study-sessions/'+r.id,{revision:0,state:r.state},'PATCH')).statusCode).toBe(400);r.state.sceneIndex=0;expect((await f.request('/api/study-sessions/'+r.id,{revision:0,state:r.state},'PATCH')).statusCode).toBe(200);expect((await f.request('/api/study-sessions/'+r.id,{revision:0,state:r.state},'PATCH')).statusCode).toBe(409);});
  it('cannot read another owner’s run or feedback',()=>{const store=new Store(':memory:'),studies=new StudyStore(store),r=studies.create('alice','quiet-city');expect(()=>studies.get('bob',r.id)).toThrow('not found');studies.setFeedback('alice',randomUUID(),{status:'failed',error:'private'});expect(studies.list('bob')).toHaveLength(0);expect(studies.list('alice')).toHaveLength(1);store.close();});

@@ -9,6 +9,8 @@ execFileSync(process.execPath,[resolve(root,'node_modules/typescript/bin/tsc'),'
 // Import emitted JavaScript through native Node ESM: no tsx/Vite resolver can mask errors.
 const {default:handler}=await import('../.local/server-build/api/web.js');
 Object.assign(process.env,{APP_ORIGIN:'https://lexisoar.example',SUPABASE_URL:'https://example.supabase.co',SUPABASE_PUBLISHABLE_KEY:'test-public-key',SUPABASE_SECRET_KEY:'test-server-key',SESSION_ENCRYPTION_KEY:randomBytes(32).toString('base64')});
+// The startup smoke test uses synthetic credentials and runs without network access.
+process.env.LEXISOAR_OPEN_SIGNUP='false';
 let body='';const headers={};const res={statusCode:200,setHeader:(name,value)=>{headers[name.toLowerCase()]=value;},end:value=>{body=String(value);}};
 await handler({method:'GET',url:'/api/session',headers:{}},res);
 assert.equal(res.statusCode,200);assert.equal(JSON.parse(body).needsLogin,true);assert.equal(headers['content-type'],'application/json');

@@ -6,10 +6,22 @@ Corrección del primer despliegue (8/11/2026): los logs reales mostraron `ERR_MO
 
 Estado actualizado 16/11/2026: el usuario confirmó Google y Vercel funcionando para la beta anterior. Los cambios 0.9 aún no están publicados. OpenAI confirmó recepción de la solicitud de acceso GPT; la aprobación sigue pendiente y GPT remoto permanece deshabilitado. No considerar completa la beta con IA mientras ese requisito siga pendiente.
 
+## Registro abierto con Google
+
+1. Aplica `20261130120000_lexisoar_open_signup.sql` en Supabase. Verifica en Authentication → Auth Hooks que Before User Created siga apuntando a `public.lexisoar_before_user_created`. La migración empieza con el registro cerrado.
+2. Despliega con `LEXISOAR_OPEN_SIGNUP=false`. En Preview usa un Supabase de pruebas y configura el retorno de Google para ese entorno. Comprueba el alta con una cuenta nueva y el aislamiento de datos entre cuentas antes de abrir producción.
+3. Para abrir un entorno validado, configura `LEXISOAR_OPEN_SIGNUP=true` en Vercel y vuelve a desplegar. En el SQL Editor del Supabase de ese entorno ejecuta:
+   ```sql
+   update public.lexisoar_signup_settings set open_signup = true where singleton;
+   ```
+4. Para cerrar el registro de inmediato, ejecuta la misma sentencia con `false`. Después configura `LEXISOAR_OPEN_SIGNUP=false` y vuelve a desplegar. Las cuentas y sus datos permanecen guardados. Mantén Google como proveedor de alta.
+
+El piloto de Groq requiere tanto `LEXISOAR_GROQ_ENABLED=true` como una invitación activa en `public.lexisoar_invites`. El registro abierto no añade entradas a esa tabla.
+
 ## 1. Supabase (proyecto ya creado)
 
 Proyecto: `oaugxeahyjesdfrdfzwy`, URL `https://oaugxeahyjesdfrdfzwy.supabase.co`.
-Las migraciones de `supabase/migrations` están aplicadas. La lista de invitados se administra en `public.lexisoar_invites`; los correos reales se insertaron por MCP, no se guardan en el repositorio. Desactivar `enabled` revoca acceso a datos, aunque exista una sesión anterior. No activar registro anónimo.
+Las migraciones de `supabase/migrations` están aplicadas. La lista de invitados se administra en `public.lexisoar_invites`; los correos reales se insertaron por MCP, no se guardan en el repositorio. En modo privado, desactivar `enabled` revoca el acceso aunque exista una sesión anterior. En modo abierto, retira el acceso al tutor. No activar registro anónimo.
 
 En **Authentication → Hooks**, habilitar **Before User Created** con la función PostgreSQL `public.lexisoar_before_user_created`. Este paso es indispensable para impedir crear cuentas no invitadas; el gateway y RLS también comprueban la invitación en cada acceso. Deshabilitar el proveedor Email y mantener solo Google para esta beta.
 
